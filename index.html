@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Real-time weather application using JavaScript Fetch API">
+  <meta name="keywords" content="Weather App, JavaScript, Fetch API, OpenWeatherMap API">
+  <meta name="author" content="Aditya">
+
+  <title>Weather App</title>
+
+  <style>
+    *{
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body{
+      background: linear-gradient(to right, #4facfe, #00f2fe);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .weather-container{
+      background: white;
+      padding: 30px;
+      width: 350px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+
+    h1{
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .search-box{
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    input{
+      flex: 1;
+      padding: 10px;
+      border: 2px solid #ddd;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+
+    button{
+      padding: 10px 15px;
+      border: none;
+      background: #007bff;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover{
+      background: #0056b3;
+    }
+
+    .weather-result{
+      margin-top: 20px;
+    }
+
+    .weather-result img{
+      width: 80px;
+    }
+
+    .temperature{
+      font-size: 40px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .description{
+      font-size: 20px;
+      color: #666;
+      text-transform: capitalize;
+    }
+
+    .details{
+      margin-top: 10px;
+      color: #555;
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="weather-container">
+
+    <h1>Weather App</h1>
+
+    <!-- Search Section -->
+    <section class="search-box">
+      <input
+        type="text"
+        id="cityInput"
+        placeholder="Enter city name"
+        aria-label="City Name"
+      >
+
+      <button id="searchBtn">
+        Search
+      </button>
+    </section>
+
+    <!-- Weather Output -->
+    <section
+      class="weather-result"
+      id="weatherResult"
+      aria-live="polite"
+    >
+      <p>Enter a city to get weather details</p>
+    </section>
+
+  </main>
+
+  <script>
+    const apiKey = "4ef438cbdd20f3875c2e5f3641fc4c6e";
+
+    const cityInput = document.getElementById("cityInput");
+    const searchBtn = document.getElementById("searchBtn");
+    const weatherResult = document.getElementById("weatherResult");
+
+    async function getWeather() {
+
+      const city = cityInput.value.trim();
+
+      if(city === ""){
+        alert("Please enter a city name");
+        return;
+      }
+
+      try{
+
+        const response = await fetch(
+          `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`
+        );
+
+        if(!response.ok){
+          throw new Error("City not found");
+        }
+
+        const data = await response.json();
+
+        displayWeather(data);
+
+      } catch(error){
+
+        weatherResult.innerHTML = `
+          <p>${error.message}</p>
+        `;
+ 
+      }
+    }
+
+    function displayWeather(data){
+
+      const {
+        name,
+        main,
+        weather,
+        wind
+      } = data;
+
+      weatherResult.innerHTML = `
+        <h2>${name}</h2>
+
+        <img
+          src="https://openweathermap.org/img/wn/${weather[0].icon}@2x.png"
+          alt="${weather[0].description}"
+        >
+
+        <div class="temperature">
+          ${Math.round(main.temp)}°C
+        </div>
+
+        <div class="description">
+          ${weather[0].description}
+        </div>
+
+        <div class="details">
+          <p>Humidity: ${main.humidity}%</p>
+          <p>Wind Speed: ${wind.speed} km/h</p>
+        </div>
+      `;
+    }
+
+    searchBtn.addEventListener("click", getWeather);
+
+    cityInput.addEventListener("keypress", function(event){
+      if(event.key === "Enter"){
+        getWeather();
+      }
+    });
+  </script>
+
+</body>
+</html>
